@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript, including the Git commit for the version you used."
+title: "Finite Fock Approximation of Wigner-Positive States"
+authors:
+  - family-names: Liu
+    given-names: Ao-Xiang
+    affiliation: "University of Chinese Academy of Sciences"
+repository-code: "https://github.com/GLiuax/finite-fock-approximation-of-wigner-positive-states"
+preferred-citation:
+  type: unpublished
+  title: "Finite Fock Approximation of Wigner-Positive States"
+  authors:
+    - family-names: Liu
+      given-names: Ao-Xiang
+  year: 2026
+  url: "https://github.com/GLiuax/finite-fock-approximation-of-wigner-positive-states"
+  notes: "Research manuscript with Supplemental Material"

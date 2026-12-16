@@ -1,0 +1,796 @@
+% Compile with: latexmk -pdf finite_fock_approximation.tex
+\documentclass[aps,prl,reprint,groupedaddress,amsmath,amssymb,longbibliography,nobibnotes]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{graphicx,amsthm,mathtools,booktabs,microtype}
+\usepackage{newtxmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite Fock Approximation of Wigner-Positive States},
+  pdfauthor={Ao-Xiang Liu},pdfsubject={Quantum optics and phase-space methods}}
+% Theorem labels are bold and their statements are italic.
+\newcommand{\letterref}[1]{\ref{#1}}
+\newcommand{\lettereqref}[1]{\eqref{#1}}
+\newtheoremstyle{letterresult}
+  {6pt plus 2pt minus 1pt}{5pt plus 1pt minus 1pt}
+  {\itshape}{\parindent}{\bfseries}{.}{0.5em}{}
+\theoremstyle{letterresult}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheoremstyle{suppresult}{\topsep}{\topsep}{\itshape}{\parindent}{\bfseries}{.}{0.5em}{}
+\theoremstyle{suppresult}
+\newtheorem{stheorem}{Theorem}
+\newtheorem{slemma}[stheorem]{Lemma}
+\newtheorem{scorollary}[stheorem]{Corollary}
+\renewcommand{\qedsymbol}{\ensuremath{\blacksquare}}
+\renewenvironment{proof}[1][Proof]{\par\pushQED{\qed}\normalfont
+  \indent\textit{#1}\textemdash\ignorespaces}{\popQED\par}
+
+\newcommand{\cW}{\mathcal D_{+}}
+\newcommand{\Dm}{\cW(\cH_m)}
+\newcommand{\Dmn}[1]{\cW^{#1}(\cH_m)}
+\newcommand{\Rgen}{R_{\mathcal F}}
+\newcommand{\Rstd}{R^{\mathrm{s}}_{\mathcal F}}
+\newcommand{\Rlower}{\underline{R}_{\mathcal F}}
+\newcommand{\parity}[2]{\langle\Pi(#2)\rangle_{#1}}
+\newcommand{\cH}{\mathcal H}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\op}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\Nhat}{\hat n}
+\newcommand{\id}{\mathrm{id}}
+\begin{document}
+\title{Finite Fock Approximation of Wigner-Positive States}
+\author{Ao-Xiang Liu}
+\email[Contact author: ]{liuaoxiang@ucas.ac.cn}
+\affiliation{School of Physical Sciences, University of Chinese Academy of Sciences, 1 Yanqihu East Rd, Beijing 101408, China}
+
+\begin{abstract}
+Truncating the photon number of a quantum state can turn a strictly positive Wigner function into one that takes negative values. We show that for any fixed finite number of modes, one can preserve Wigner positivity by imposing local photon-number cutoffs on the inputs of balanced beam splitters. The resulting deterministic channels are independent of the target and converge in trace norm on every input, even at infinite mean energy. Every Wigner-positive state is therefore a trace-norm limit of mixtures of Wigner-positive extreme states with finite Fock support. For an extreme target, a single such state suffices at each accuracy. For the photon-counting witnesses of Chabaud, Emeriau, and Grosshans, the finite upper and lower bounds converge to one threshold on the full oscillator space. A measured expectation above a certified upper bound thus witnesses Wigner negativity without any assumption on the photon-number support of the source.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Classical statistical mechanics describes uncertainty by probability distributions on phase space. For bosonic quantum systems, the Wigner function provides an analogous representation with the correct quadrature marginals, but it can take negative values \cite{wigner1932,lvovskyraymer2009}. Wigner negativity is a resource in quantum information processing \cite{albarelli,mari}, and the states with everywhere nonnegative Wigner functions provide the reference set for its quantification. For pure states, Hudson's theorem and its multimode extension identify these Wigner-positive states with the Gaussian states \cite{hudson,sotoclaverie1983}. For mixed states, however, Wigner positivity does not imply a decomposition into Gaussian states \cite{graciavarilly1988,broeckerwerner,filipmista2011,jezek}. The larger set even contains states with Wigner entropy below the vacuum value~\cite{liuqiaoradial,hebelow,vhcbelow}.
+
+A photon-number cutoff gives a finite-dimensional description of this larger convex set. For this description to be complete, increasing the cutoff must recover every Wigner-positive state while preserving nonnegativity at every step. The relevant generators are the extreme points, which admit no nontrivial convex decomposition into other Wigner-positive states. For a single mode, the trace-norm closed convex hull of all extreme points is known to be the full set \cite{cerf}. At each cutoff, the Wigner-positive states form a compact face whose extreme points remain extreme in the full set, and explicit families of these states are known \cite{cerf,vh}. Cerf \emph{et al.}~\cite{cerf} asked whether mixtures of these finite-support extreme points can approximate every single-mode Wigner-positive state in trace norm.
+
+The obstacle is that Fock truncation does not in general preserve Wigner positivity. For a coherent state of amplitude $\alpha\ne0$, retaining only vacuum and one photon gives a pure state proportional to $\ket0+\alpha\ket1$. This state is non-Gaussian and hence has Wigner negativity by Hudson's theorem \cite{hudson}, even though the initial Wigner function is a strictly positive Gaussian. The sign change persists for arbitrarily weak amplitudes, where the truncation fidelity tends to one. Projecting a state onto successively larger Fock spaces gives, after normalization, a sequence converging in trace norm. Through the representation of the Wigner function as a displaced-parity expectation \cite{royer}, this gives a uniform bound on its absolute error throughout phase space. Such a bound still allows negative values where the original density is small, and indeed every trace-norm neighborhood of a single-mode Wigner-positive state contains states with Wigner negativity \cite{cerf}. An exponential filter on photon number preserves Wigner positivity \cite{lamishirokov}, but it leaves weight at every occupied level.
+
+The cutoff can instead be imposed before two beams are mixed. Van Herstraeten and Cerf identified Wigner-positive states obtained from separable inputs to a balanced beam splitter~\cite{wignerentropy}. Zaw showed that the retained output remains Wigner positive when the input has positive partial transpose (PPT)~\cite{zaw2024}. Local photon-number projections preserve this matrix condition when they act on the two input registers. The retained output then remains Wigner positive, while photon-number conservation places it on a finite Fock subspace. The question is whether such PPT inputs can be chosen for every Wigner-positive target.
+
+Starting from the target, weak Gaussian displacement noise and a thermal state in the discarded port supply a PPT input for the beam splitters. The noise tends to zero as the input cutoffs increase. If either local projection fails, both input registers are reset to vacuum before the final mixing. The channels are deterministic and do not depend on the target. Convergence holds for every input, with no assumption of finite mean energy. The extreme-point approximation and the photon-counting thresholds both follow from these channels.
+
+\section{Deterministic channels from balanced beam splitters}
+After a phase-space displacement, the difference between the even- and odd-photon probabilities measures the Wigner function. Wigner positivity requires the even outcome to be at least as likely as the odd one at every displacement \cite{banaszekpropose,banaszekmeasure}. For $m$ oscillator modes, $\Dm$ denotes the Wigner-positive states on $\cH_m=L^2(\mathbb R)^{\otimes m}$. With $\hbar=1$, the Wigner transform of a trace-class operator $A$ at a phase-space point $z\in\mathbb R^{2m}$ is the displaced-parity expectation \cite{royer},
+\begin{align}
+ (WA)(z)=\pi^{-m}\Tr[A\Pi(z)]\ .
+ \label{eq:wigconv}
+\end{align}
+Here $\Pi(z)=D(z)(-1)^{\hat n_{\rm tot}}D(z)^\dagger$, with displacement $D(z)$ and total number operator $\hat n_{\rm tot}$. We write $\parity{A}{z}=\Tr[A\Pi(z)]$, bounded in magnitude by the trace norm $\|A\|_1=\Tr\sqrt{A^\dagger A}$. The vacuum Wigner function is $\pi^{-m}e^{-\|z\|^2}$ with Euclidean norm $\|z\|$.
+
+The projector $Q_N$ selects the subspace of total photon numbers $0,\ldots,N$. Positivity forces every component in a convex decomposition of a state supported on $Q_N$ to share that support. The Wigner-positive states supported on $Q_N$ therefore form a face $\Dmn{N}$ of $\Dm$, and its extreme points remain extreme in the full set \cite{cerf}. In one mode the sets are $\cW$ and $\cW^N$. With $n$-photon states $\ket n$, the cutoff space is $\cH^N=\operatorname{span}\{\ket0,\ldots,\ket N\}$.
+
+The coherent-state truncation shows that a cutoff imposed on the target can leave $\Dm$. In the construction below, the cutoff acts on the two inputs of balanced beam splitters, where a local photon-number projection preserves PPT. Take two input registers $A,B$ of $m$ modes each. A unitary $U$ mixes corresponding modes on balanced beam splitters. The output registers $C,D$ carry the normalized sums and differences of the input quadratures. We keep $C$. The output of an input operator $X$ is $\mathcal T_{\rm BS}(X)=\Tr_D(UXU^\dagger)$. Let $\mathcal P_N$ be the density matrices on $Q_N\otimes Q_N$ whose partial transpose $X^{T_B}$ in the Fock basis of $B$ is positive semidefinite. By photon-number conservation, the retained register $C$ then holds at most $2N$ photons.
+
+\begin{theorem}\label{thm:finitechannel}
+For any fixed finite number of modes, there is a sequence of deterministic quantum channels $\Psi_N$ independent of the target. Each channel maps Wigner-positive states into $\mathcal T_{\rm BS}(\mathcal P_N)$, and every state in that set is Wigner positive. As the cutoff increases, $\Psi_N(\rho)$ converges in trace norm to $\rho$ for every input state $\rho$, with no assumption of finite mean photon number. Writing $\operatorname{cl}_1$ for closure in trace norm,
+\begin{equation}
+ \Dm=\operatorname{cl}_1\!\left(\bigcup_{N\ge0}\mathcal T_{\rm BS}(\mathcal P_N)\right).
+ \label{eq:ppt-range}
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:finitegen}
+Every Wigner-positive state can be approximated in trace norm by a convex combination of extreme points of finite Fock faces. If the target is itself extreme, every prescribed accuracy can be achieved by a single extreme point of one such face. Writing $\operatorname{conv}$ for the convex hull and $\operatorname{Extr}$ for the extreme points, we have
+\begin{align}
+ \Dm
+ &=\operatorname{cl}_1\!\biggl(
+       \operatorname{conv}\!\bigcup_{N\ge0}
+       \operatorname{Extr}\!\left(\Dmn{N}\right)\biggr)\nonumber\\
+ &=\operatorname{cl}_1\!\biggl(\bigcup_{N\ge0}\Dmn{N}\biggr)\ .\label{eq:finitegen}
+\end{align}
+\begin{equation}
+ \operatorname{Extr}\!\left(\Dm\right)\subseteq
+ \operatorname{cl}_1\!\biggl(
+ \bigcup_{N\ge0}\operatorname{Extr}\!\left(\Dmn{N}\right)\biggr)\ .
+ \label{eq:extremelimit}
+\end{equation}
+\end{corollary}
+
+To see how the two statements follow from Theorem~\ref{thm:finitechannel}, consider a Wigner-positive input. Each output lies in the compact face $\Dmn{2N}$, and the Krein--Milman theorem decomposes it into extreme points of that face~\cite{kreinmilman1940}. These points remain extreme in $\Dm$. For an extreme target, one component is selected at each cutoff in Sec.~\ref{app:extreme} of the Supplemental Material, by weak-star compactness of the subnormalized Wigner-positive operators~\cite{prlsupp}.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{0.97\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,wire/.style={draw=black!85,line width=0.65pt},
+    stage/.style={draw=black!82,fill=black!4,line width=0.55pt,inner sep=3.3pt},
+    cut/.style={draw=teal!67!black,fill=teal!7,line width=0.7pt,inner sep=3pt},
+    every node/.style={font=\small}]
+  \node[anchor=east] at (0,0.40) {$\rho$};
+  \node[anchor=east] at (0,-0.40) {$\vartheta_t$};
+  \draw[wire,->] (0,0.40)--(6.02,0.40);
+  \draw[wire,->] (0,-0.40)--(6.02,-0.40);
+  \node[stage] at (0.75,0.40) {$\mathcal N_v$};
+  \node[stage,minimum width=0.69cm,minimum height=1.18cm] at (1.84,0) {$U^\dagger$};
+  \node[cut] at (3.22,0.40) {$Q_N$};
+  \node[cut] at (3.22,-0.40) {$Q_N$};
+  \node[stage,minimum width=0.69cm,minimum height=1.18cm] at (4.92,0) {$U$};
+  \node[anchor=west] at (6.00,0.40) {retained};
+  \node[anchor=west] at (6.00,-0.40) {discarded};
+  \node[above,font=\footnotesize,text=teal!62!black] at (3.22,0.74) {local cutoffs};
+  \node[above,font=\footnotesize] at (4.12,0.40) {$A$};
+  \node[below,font=\footnotesize] at (4.12,-0.40) {$B$};
+\end{tikzpicture}}
+\caption{Finite optical approximation. The target $\rho$ receives Gaussian displacement noise $\mathcal N_v$ of variance $v$. A thermal ancilla $\vartheta_t$ with quadrature variance $t=1/(4v)$ enters the inverse beam splitters. The local photon-number projections preserve PPT across $A,B$ for a Wigner-positive target. If either projection fails, both registers are reset to vacuum before the final mixing.}
+\label{fig:optical}
+\end{figure}
+
+Partial transposition reverses the momentum of $B$. This makes the retained Wigner function the joint probability density of commuting quadratures in the transposed input~\cite{zaw2024,frigerioNW}. Those quadratures are the position sum $(q_A+q_B)/\sqrt2$ and the momentum difference $(p_A-p_B)/\sqrt2$.
+
+Figure~\ref{fig:optical} shows how the channels of Theorem~\ref{thm:finitechannel} act on an arbitrary input $\rho$. First apply Gaussian displacement noise $\mathcal N_v$ of variance $v$ per quadrature. Place the thermal state $\vartheta_t$ with quadrature variance $t=1/(4v)$ in the discarded port, with $0<v\le1/2$. Before the local projections the input is
+\begin{equation}
+ \Omega_v(\rho)=U^\dagger[\mathcal N_v(\rho)\otimes\vartheta_t]U .
+ \label{eq:bs-preimage}
+\end{equation}
+The role of the thermal state can be seen after partial transposition and a rotation of the discarded modes. In the resulting canonical coordinates $(x,\xi)$, the position distribution on $x$ is the smoothed target Wigner function. The full phase-space density in these coordinates is
+\begin{align}
+ \int (W\rho)(z)\,g_v(x-z)g_t(\xi)\,d^{2m}z ,
+ \label{eq:optical-mixture}
+\end{align}
+where $g_s$ is the centered Gaussian of variance $s$ on $\mathbb R^{2m}$. The product $vt=1/4$ is the minimum position--momentum variance product in our units. Each product of the two Gaussian factors therefore represents a pure squeezed state. The target Wigner function supplies nonnegative weights to their mixture, proving PPT.
+
+The local projections preserve PPT and place each input on $Q_N$. For a target of finite mean photon number $E$, the mean total photon number before projection is $E+mv+m(t-1/2)$. A failed projection requires at least $N+1$ photons across the inputs. Taking $v=1/(2\sqrt{N+1})$ makes the displacement noise vanish and keeps the thermal contribution of order $\sqrt N$, giving a vanishing failure probability. On the failure branch both registers are reset to vacuum before the final mixing. The map $\Psi_N$ is then deterministic for every input, and the retained register carries at most $2N$ photons. Convergence for every input, with no finite-energy assumption, follows by trace-norm density of finite-energy states and contractivity of $\Psi_N$ (Sec.~\ref{sm:optical} of the Supplemental Material~\cite{prlsupp}).
+
+Displaced parity is a bounded measurement, and nonnegativity of its expectations survives every trace-norm limit. The set $\Dm$ is therefore closed in trace norm. Every output in $\mathcal T_{\rm BS}(\mathcal P_N)$ lies in $\Dm$, and $\Psi_N(\rho)$ converges to every Wigner-positive input. Equation~\eqref{eq:ppt-range} records this closure. These outputs are the finite-support states decomposed in Corollary~\ref{cor:finitegen}.
+
+\section{Observable thresholds and photon counting}
+The threshold for witnessing Wigner negativity with a bounded Hermitian observable $H$ is its largest expectation on Wigner-positive states. Write this supremum as $s(H)$. Theorem~\ref{thm:finitechannel} and Corollary~\ref{cor:finitegen} turn finite cutoffs into lower bounds that increase to this full-space value,
+\begin{align}
+ s(H)&=\sup_{N\ge0}\ \max_{\sigma\in\operatorname{Extr}(\Dmn{N})}\Tr(H\sigma)\nonumber\\
+     &=\lim_{N\to\infty}\max_{X\in\mathcal P_N}\Tr[H\,\mathcal T_{\rm BS}(X)] .
+ \label{eq:bounded-witness}
+\end{align}
+The second line is a nested sequence of finite semidefinite programs. At each level a normalized positive matrix and its positive partial transpose certify a physically attainable value, without sampling phase space. This applies also to joint observables on several modes.
+
+Chabaud, Emeriau, and Grosshans~\cite{ceg} constructed two sequences of semidefinite bounds for photon counting. Here $F_k=\op k$ projects onto $k$ photons. For weights $\boldsymbol a=(a_1,\ldots,a_n)$ with $0\le a_k\le1$ and $\max_k a_k=1$, the threshold $\omega_{\boldsymbol a}$ is the supremum of $\sum_{k=1}^n a_k\Tr(F_k\sigma)$ over $\sigma\in\cW$.
+
+Their upper bounds converge to the unrestricted threshold $\omega_{\boldsymbol a}^{L^2}$ over square-integrable radial functions. Their lower bounds converge to $\omega_{\boldsymbol a}^{\mathcal S}$ over the Schwartz class of radial functions, which corresponds to rapidly decreasing photon probabilities. Phase averaging the finite outputs of Theorem~\ref{thm:finitechannel} preserves Wigner positivity and their count probabilities. Their photon distributions have finite support and satisfy the Schwartz condition.
+
+\begin{corollary}\label{cor:threshold}
+For every choice of weights above, the finite upper and lower bounds converge to the same photon-counting threshold on the full oscillator space,
+\begin{align}
+ \omega_{\boldsymbol a}^{\mathcal S}
+ =\omega_{\boldsymbol a}^{L^2}=\omega_{\boldsymbol a}\ .
+ \label{eq:ceg-limit}
+\end{align}
+\end{corollary}
+When the difference between such an upper bound and a lower bound falls below a prescribed tolerance, the threshold lies in the interval they determine. That interval can be reported at the corresponding accuracy. The threshold is unchanged if the counts are taken after a fixed displacement. Section~\ref{app:laguerre} of the Supplemental Material also gives a proof using the untruncated number filter~\cite{prlsupp}\nocite{owari2008,fiurasekjezek2013,chabaudoperational2021,takagi,takagiadv,takagiprx,lasserre,chatterjee,sanderssqueezed,azumasqueezed,narcowichoconnell1986,attenuator,regula,framework,lvovskysingle,singlequbitexp,qian,horodeckibound}.
+
+The two-photon probability gives a concrete instance. Its Wigner-positive threshold is $1/2$~\cite{ceg}. The retained output of $\ket{1,1}$ is the equal mixture of vacuum and two photons, attaining this value at the first cutoff that permits two retained photons~\cite{wignerentropy,vh}. The Wigner function of this state vanishes on a circle. Uniqueness on the full oscillator space is a separate analytic statement, proved in Sec.~\ref{app:laguerre} of the Supplemental Material. Positivity at nearby radii and around the circle fixes the low-photon coherences and populations. Any Wigner-positive state with two-photon probability approaching $1/2$ converges to this state in trace norm.
+
+\section{Discussion}
+Theorem~\ref{thm:finitechannel} places the photon-number cutoff on the inputs of balanced beam splitters. The outputs are Wigner positive, have finite Fock support, and converge in trace norm to every Wigner-positive state, with no assumption of finite mean energy. For a bounded witness, the expectations attained at finite cutoff are lower bounds on the full-space threshold and increase to that threshold. Section~\ref{sm:energy} of the Supplemental Material gives an explicit error bound for a second approximation based on a photon-number filter when the mean photon number is bounded.
+
+For probes of finite support, the Supplemental Material gives convergent bounds on the generalized robustness of Wigner negativity by restoring operator domination at vanishing cost.
+
+For the photon-counting witnesses, a computed upper bound holds for every Wigner-positive state. Once a measured expectation is confirmed to lie above that bound, the source is certified to have Wigner negativity. The certificate applies to a measured state of arbitrary photon-number support.
+
+\bibliography{references}
+\clearpage
+\onecolumngrid
+\begin{center}
+{\Large\bfseries Supplemental Material for\\
+``Finite Fock Approximation of Wigner-Positive States''}\\[1.5ex]
+{\normalsize Ao-Xiang Liu}\\[0.5ex]
+{\small\itshape School of Physical Sciences, University of Chinese Academy of Sciences,
+1 Yanqihu East Rd, Beijing 101408, China}
+\end{center}
+% Counters and anchors for the supplemental material.
+\setcounter{secnumdepth}{1}
+\setcounter{section}{0}
+\setcounter{equation}{0}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\setcounter{stheorem}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theHsection}{supp.\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\theHequation}{supp.\arabic{equation}}
+\renewcommand{\thestheorem}{S\arabic{stheorem}}
+
+\section{Finite PPT inputs to balanced beam splitters}\label{sm:optical}
+
+We prove the optical characterization in Theorem~\letterref{thm:finitechannel}. Set $[q_j,p_k]=i\delta_{jk}$ and let $Q_N$ project onto at most $N$ total photons in an $m$-mode register. The two inputs $A,B$ carry $m$ modes each. The balanced beam splitters $U$ implement
+\begin{equation}
+ q_C=(q_A+q_B)/\sqrt2,\quad q_D=(q_A-q_B)/\sqrt2 ,
+ \label{sm:bscoords}
+\end{equation}
+with the same relations for momenta. All quadratures are $m$-component vectors. We keep $C$ and write $\mathcal T_{\rm BS}(X)=\Tr_D(UXU^\dagger)$. On the two inputs set $P_N=Q_N\otimes Q_N$. The set $\mathcal P_N$ consists of trace-one operators $X=P_NXP_N\succeq0$ with $X^{T_B}\succeq0$. Partial transpose is in the product Fock basis of $B$, whose position wave functions are real. Hence partial transpose reverses $p_B$. A state in this basis has a Hilbert--Schmidt partial transpose, even in infinite dimension. If the latter is positive, its diagonal sums to one, so it is a density operator.
+
+\emph{Forward implication.}
+For a PPT input $\omega$, the ordinary Fourier transform of $W[\mathcal T_{\rm BS}(\omega)]$ is the joint characteristic function of $(q_A+q_B)/\sqrt2$ and $(p_A-p_B)/\sqrt2$ in $\omega^{T_B}$. Indeed the retained Weyl operator factors over $A,B$, and transposing its $B$ factor reverses the sign of the momentum in its exponent. For infinite support the trace identity follows by local Fock compression of both the input and its positive partial transpose, followed by trace-norm convergence. The indicated observables commute. Their probability measure therefore has the output Wigner function as its density, which is nonnegative everywhere by continuity. Zaw proved this balanced case~\cite[Theorem~2]{zaw2024}. The general Gaussian version appears in Ref.~\cite[Theorem~1 and Appendix~C]{frigerioNW}. The characteristic-function constraint for displacement-covariant channels under transposition is related~\cite[Appendix~A]{owari2008}. For an input in $\mathcal P_N$, photon-number conservation also places the output in $\Dmn{2N}$.
+
+\emph{Constructing the two input registers.}
+For $v>0$ let $g_v(z)=(2\pi v)^{-m}\exp[-\|z\|^2/(2v)]$ be the Gaussian density on $\mathbb R^{2m}$ with variance $v$ per quadrature. Write
+\begin{equation}
+ \mathcal N_v(A)=\int g_v(z)D(z)AD(z)^\dagger\,d^{2m}z .
+ \label{sm:bsnoise}
+\end{equation}
+This channel convolves the Wigner function with $g_v$. Strong continuity of the Weyl displacements implies $\|D(z)AD(z)^\dagger-A\|_1\to0$ at $z=0$ for trace-class $A$, by finite-rank approximation. Thus $\mathcal N_v(A)\to A$ in trace norm as $v\downarrow0$.
+Choose $0<v\le1/2$ and let $\vartheta_t$ be the product thermal state of $m$ modes with quadrature variance $t=1/(4v)\ge1/2$. Its Wigner function is $g_t$. For any positive trace-class $Y$ define
+\begin{equation}
+ \Omega_v(Y)=U^\dagger[\mathcal N_v(Y)\otimes\vartheta_t]U .
+ \label{sm:bslift}
+\end{equation}
+The retained output is exactly $\mathcal N_v(Y)$. To establish PPT whenever $f=WY\ge0$, conjugate the partial transpose by $U$. In the $C,D$ frame the reflection of $p_B$ exchanges $p_C$ and $p_D$. Use the canonical coordinates $x=(q_C,p_D)$, $\xi=(p_C,-q_D)$, obtained by rotating the last $m$ modes. The Wigner symbol becomes
+\begin{align}
+ W[U\Omega_v(Y)^{T_B}U^\dagger](x,\xi)
+ &=(f*g_v)(x)g_t(\xi)\nonumber\\
+ &=\int f(z)\,g_v(x-z)g_t(\xi)\,d^{2m}z .
+ \label{sm:bsppt}
+\end{align}
+For each $z$, $g_v(x-z)g_t(\xi)$ is the normalized Wigner function of a pure squeezed Gaussian state of $2m$ modes because $vt=1/4$. For $f\ge0$, its integral equals $\Tr Y$. Indeed, convolution with the normalized vacuum Wigner function gives the Husimi density, whose integral is $\Tr Y$, and Tonelli's theorem applies. The mixture with weight $f(z)$ therefore defines a positive operator of trace $\Tr Y$. Equality of the Hilbert--Schmidt Wigner symbols identifies it with the conjugated partial transpose. This proves $\Omega_v(Y)^{T_B}\succeq0$. The input used for the converse can itself be prepared from $Y/\Tr Y$ by Gaussian displacement noise, a thermal ancilla and passive optics. The set description in Eq.~\lettereqref{eq:ppt-range} ranges over input matrices specified solely by positivity and PPT.
+
+\emph{A fixed sequence of channels.}
+Take $v_N=1/(2\sqrt{N+1})$, $t_N^{\rm th}=1/(4v_N)$, and write $\gamma_{AB}$ for the joint vacuum projector. Compress locally with $P_N$ and replace a failed projection with vacuum. The map
+\begin{align}
+ \Lambda_N(Y)&=P_N\Omega_{v_N}(Y)P_N+
+       \Tr[(I-P_N)\Omega_{v_N}(Y)]\,\gamma_{AB},\nonumber\\
+ \Psi_N(Y)&=\mathcal T_{\rm BS}(\Lambda_N(Y))
+ \label{sm:bschannel}
+\end{align}
+is completely positive and trace preserving. For a Wigner-positive state its two-register input $\Lambda_N(Y)$ belongs to $\mathcal P_N$. Local compression by real Fock projectors commutes with partial transpose, and the replacement vacuum is separable.
+
+For a normalized input $\rho$ of finite mean total photon number $E$, the failure probability $\ell_N=\Tr[(I-P_N)\Omega_{v_N}(\rho)]$ satisfies
+\begin{equation}
+ \ell_N\le\frac{E+m v_N+m(t_N^{\rm th}-1/2)}{N+1}.
+ \label{sm:bstail}
+\end{equation}
+Failure implies at least $N+1$ total photons in the two registers. Passive mixing preserves their total, Gaussian displacement adds $m v_N$ on average, and the ancilla carries $m(t_N^{\rm th}-1/2)$. Thus $\ell_N\to0$. Gentle projection and trace-norm contraction give
+\[
+ \|\Psi_N(\rho)-\rho\|_1\le 2\sqrt{\ell_N}+\ell_N+\|\mathcal N_{v_N}(\rho)-\rho\|_1 .
+\]
+Finite-energy states are trace-norm dense in all states. Approximating an arbitrary input by such a state and using contractivity of each $\Psi_N$ proves pointwise convergence with no energy assumption. Finally, evaluation of the Wigner function at a fixed point is a bounded displaced-parity expectation. Its nonnegativity survives trace-norm limits. This proves both inclusions in Eq.~\lettereqref{eq:ppt-range}.
+
+\section{Energy dependence of the finite Fock approximation}\label{sm:energy}
+
+We use $\hbar=1$ and the $m$-mode Hilbert space $\cH_m=L^2(\mathbb R)^{\otimes m}$. The total photon-number operator is $\hat n_{\rm tot}$, and $Q_N$ is the projector onto total photon number at most $N$. The set $\Dm$ contains all Wigner-positive states, and $\Dmn{N}$ contains those supported on $Q_N$. The Wigner transform of a trace-class operator $A$ at $z\in\mathbb R^{2m}$ is given by displaced parity,
+\begin{equation}
+ (WA)(z)=\pi^{-m}\parity{A}{z},\qquad
+ \parity{A}{z}=\Tr[A\Pi(z)],\qquad
+ \Pi(z)=D(z)(-1)^{\hat n_{\rm tot}}D(z)^\dagger .
+ \label{sm:eq:wigconv}
+\end{equation}
+Here $D(z)$ is the displacement operator, $I$ denotes the identity, and $\|A\|_1=\Tr\sqrt{A^\dagger A}$ is the trace norm. The Euclidean norm is denoted by $\|\cdot\|$. In one mode, $z_\alpha=(x,\xi)$ is the point with optical amplitude $\alpha=(x+i\xi)/\sqrt2$ and $\ket\alpha=D(z_\alpha)\ket0$ is the corresponding coherent state. The coordinate relation applies mode by mode. We write $F_k=\op k$ for the projector onto $k$ photons and $\cH^N=\operatorname{span}\{\ket0,\ldots,\ket N\}$. The one-mode sets $\cW$ and $\cW^N$ contain all Wigner-positive states and those supported on $\cH^N$, respectively.
+
+We now construct a second channel that allows us to evaluate lower bounds on the generalized robustness from finitely many Fock matrix elements. It first filters the input with $K_N=Q_N t_N^{\hat n_{\rm tot}}$, where $t_N=(N+1)^{-(m+4)/(N+1)}$. It returns the discarded probability to the multimode vacuum $\gamma_0$ and adds a finite-support reference state $\tau_M$ with weight $\lambda_N$. Specifically,
+\begin{equation}
+ \Phi_N(A)=\frac{K_N A K_N+\Tr[(I-K_N^2)A]\gamma_0+
+                     \lambda_N\Tr(A)\tau_M}{1+\lambda_N},\qquad M=32N.
+ \label{sm:channel}
+\end{equation}
+The reference is obtained by sending the uniform mixture of all number states of total photon number at most $M$ through independent pure-loss channels of transmissivity $1/2$. In one mode we denote this loss channel by $\mathcal L_{1/2}$. The state $\tau_M$ is diagonal in the number basis. The construction in Sec.~\ref{app:construction} gives $\lambda_N=C_M(2t_N^{N+1}+e^{-M/2})$ with $C_M=\binom{M+m}{m}e^M M!/M^M=O(M^{m+1/2})$ for fixed $m$. For every state $\rho$, the channel has the properties
+\begin{align}
+ \Phi_N(\Dm)\subseteq\Dmn{32N},\qquad
+ \lim_{N\to\infty}\|\Phi_N(\rho)-\rho\|_1=0 .
+ \label{eq:finitechannelprops}
+\end{align}
+
+An input bound $\Tr(\hat n_{\rm tot}\rho)\le E$ on the mean total photon number makes convergence uniform. The input-dependent quantity is the probability $\ell_N=1-\Tr(K_N^2\rho)$ discarded by the filter. We write $A\preceq B$ or $B\succeq A$ when $B-A$ is positive semidefinite. The operator inequality $(I-K_N)^2\preceq I-K_N^2$ and the Hilbert--Schmidt Cauchy--Schwarz inequality give $\|\rho-K_N\rho K_N\|_1\le2\sqrt{\ell_N}$. Including the vacuum and reference terms gives
+\begin{align}
+ \|\Phi_N(\rho)-\rho\|_1 &\le
+ \frac{2\sqrt{\ell_N}+\ell_N+2\lambda_N}{1+\lambda_N},\nonumber\\
+ \ell_N &\le\min\!\left\{1,\frac{[2(m+4)\log(N+1)+1]E}{N+1}\right\}.
+ \label{eq:energycut}
+\end{align}
+The second inequality in Eq.~\eqref{eq:energycut} uses $1-t_N^{2n}\le-2n\log t_N$ on the retained levels and the tail probability bound $E/(N+1)$ above $N$.
+
+For this sequence of channels, the worst-case error over all input states of mean total photon number at most $E$ has order $\sqrt{\log N/N}$ at fixed $m$ and $E>0$. To attain this order, choose an input whose coherence is reduced by a fixed fraction under the filter. Place all excitations in one mode with vacuum in the remaining modes, and set $k=\lfloor 1/(-\log t_N)\rfloor$ and $q=E/k$ for sufficiently large $N$. The state $\ket{\psi}=\sqrt{1-q}\ket0+\sqrt q\ket k$ has mean photon number $E$. Only the filter branch retains coherence between $\ket0$ and $\ket k$. Testing the error with the norm-one observable $\ket0\!\bra k+\ket k\!\bra0$ gives
+\[
+ \|\Phi_N(\op\psi)-\op\psi\|_1
+ \ge 2\sqrt{q(1-q)}\left(1-\frac{t_N^k}{1+\lambda_N}\right).
+\]
+Here $t_N^k\to e^{-1}$ and $k\sim N/[(m+4)\log N]$.
+
+A separate obstruction applies to every approximation supported on $Q_L$, even for Wigner-positive inputs. At fixed $E>0$ and sufficiently large $L$, some such input of mean photon number $E$ lies at trace-norm distance at least $p=E/(L+1/2)\le1$ from every state with that support. To construct it, mix vacuum with weight $1-p$ and the half-loss output $\mathcal L_{1/2}(\op{2L+1})$ with weight $p$ in one mode, with the other modes in vacuum. This output has a symmetric binomial photon-number distribution with half its probability above $L$. The mixture therefore has probability $p/2$ above $L$, whereas a state supported on $Q_L$ has zero. The two outcomes of this measurement give the claimed trace-norm bound and rule out a uniform exponential rate in $L$. A rate for the robustness upper bound would also require control of the polynomial certificate degree.
+
+\section{Photon-counting thresholds and the two-photon extremizer}
+\label{app:laguerre}
+
+Fidelity estimates can certify Wigner negativity through homodyne or double-homodyne measurements \cite{fiurasekjezek2013,chabaudoperational2021}. For photon counting, Ref.~\cite{ceg} introduces the displaced witnesses
+\begin{align*}
+ \hat\Omega_{\boldsymbol a,\alpha}
+ =D(z_\alpha)\left(\sum_{k=1}^n a_kF_k\right)D(z_\alpha)^\dagger\ ,
+\end{align*}
+where the weights are $\boldsymbol a=(a_1,\ldots,a_n)\in[0,1]^n$ and $\max_k a_k=1$. The largest expectation compatible with Wigner positivity is
+\begin{equation}
+ \omega_{\boldsymbol a}
+   =\sup_{\sigma\in\cW}\Tr(\hat\Omega_{\boldsymbol a,\alpha}\sigma).
+ \label{sm:witness-threshold}
+\end{equation}
+Displacement covariance makes it independent of $\alpha$, and at $\alpha=0$ the objective depends only on photon-number probabilities. The upper hierarchy converges to the unrestricted threshold $\omega_{\boldsymbol a}^{L^2}$ defined over square-integrable radial functions on $[0,\infty)$. The lower hierarchy converges to the threshold $\omega_{\boldsymbol a}^{\mathcal S}$ over Schwartz radial functions, which correspond to rapidly decreasing photon-number distributions. The revised analysis in Ref.~\cite[Fig.~4 and Sec.~5.5 of the arXiv version]{ceg} left open whether these limits coincide.
+
+\begin{scorollary}\label{ex:ceg}
+The cutoff hierarchies give the same threshold for certifying negativity from weighted photon counts. For every weight vector $\boldsymbol a$ above, the upper and lower bounds converge to the unrestricted supremum, $\omega_{\boldsymbol a}^{\mathcal S}=\omega_{\boldsymbol a}^{L^2}=\omega_{\boldsymbol a}$.
+\end{scorollary}
+\begin{proof}
+By Corollary~\letterref{cor:finitegen} of the Letter, any $\sigma\in\cW$ is the trace-norm limit of Wigner-positive states of finite Fock support. Phase averaging the approximants preserves Wigner positivity and the expectation of $\hat\Omega_{\boldsymbol a,0}$, while giving finite-support photon-number distributions in the Schwartz class. The corresponding expectations approach $\Tr(\hat\Omega_{\boldsymbol a,0}\sigma)$, proving equality of the thresholds.
+\end{proof}
+
+The filter of Lami and Shirokov~\cite[Lemma~30]{lamishirokov} also establishes this equality. Applying $r^{\hat n}$, with $\hat n$ the single-mode number operator and $0<r<1$, to a Wigner-positive diagonal state with photon probabilities $p_k$ and normalizing gives probabilities proportional to $r^{2k}p_k$. They decay exponentially, and the sum of the absolute differences from the original probabilities tends to zero as $r$ approaches one. The finite Fock construction of the Letter supplies approximants with finite support.
+
+The threshold for $F_n$ is $\omega_n=\sup_{\sigma\in\cW}\Tr(F_n\sigma)$. Mixing two single photons at a balanced beam splitter and tracing out one output gives $\sigma_*=(F_0+F_2)/2$. Chabaud \emph{et al.} identified the threshold $1/2$ and checked the certificate $|L_k(2)|\le1$ through degree $10^3$, with $L_k$ the ordinary Laguerre polynomial of degree $k$ \cite[Sec.~5.3, footnote~5 in arXiv v6]{ceg}. Van Herstraeten \emph{et al.} proved extremality and optimality within $\cH^2$ \cite[Theorem~4 and Eq.~(37)]{vh}. The following strict coefficient gap proves unrestricted uniqueness and strong exposure.
+
+\begin{slemma}\label{ex:lag}
+On the circle $u=4|\alpha|^2=2$, where the Wigner function of $\sigma_*$ vanishes, every photon level above two contributes a radial coefficient of absolute value strictly below one. With $u_k=L_k(2)$, we have $u_0=1$, $u_1=u_2=-1$, and
+\[
+ \max_{k\ge3}|u_k|=\frac{37}{45}.
+\]
+The maximum is attained only at $k=6$.
+\end{slemma}
+\begin{proof}
+For $k\ge1$, the differences $d_k=u_k-u_{k-1}$ satisfy $(k+1)d_{k+1}=kd_k-2u_k$ by the Laguerre recurrence at $2$. With $v_k=kd_k-u_k$, it follows that
+\begin{align*}
+ (k+1)u_{k+1}&=ku_k+v_k,\\
+ (k+1)v_{k+1}&=kv_k-(2k+1)u_k.
+\end{align*}
+Squaring the two equations and weighting the second by $1/(2k+1)$ cancels the cross terms. After division by $(k+1)^2$ the result is
+\[
+ u_{k+1}^2+\frac{v_{k+1}^2}{2k+1}
+ =u_k^2+\frac{v_k^2}{2k+1}.
+\]
+Thus $B_k=u_k^2+v_k^2/(2k-1)$ satisfies
+\[
+ B_k-B_{k+1}=\frac{2v_k^2}{(2k-1)(2k+1)}\ge0.
+\]
+Starting from $u_0=1$ and $u_1=-1$, the recurrence gives $u_2=-1$ and
+\begin{align*}
+ u_3&=-1/3, & u_4&=1/3, & u_5&=11/15,\\
+ u_6&=37/45, & u_7&=209/315, & u_8&=113/315.
+\end{align*}
+Here $v_8=-881/315$, hence
+\[
+ B_8=\frac{113^2+881^2/15}{315^2}
+ <\frac23<\left(\frac{37}{45}\right)^2 .
+\]
+For every $k\ge8$, monotonicity gives $u_k^2\le B_k\le B_8$. The values for $3\le k\le7$ then establish the claimed maximum and its uniqueness.
+\end{proof}
+
+\begin{stheorem}\label{ex:two}
+Among single-mode Wigner-positive states the probability of detecting two photons is at most $1/2$. Reaching this threshold fixes the entire state to the equal incoherent mixture $\sigma_*=(F_0+F_2)/2$. As the two-photon probability approaches $1/2$, the state converges to $\sigma_*$ in trace norm, without an energy bound. In the language of convex geometry, $F_2$ strongly exposes $\sigma_*$.
+\end{stheorem}
+\begin{proof}
+For a Wigner-positive state $\sigma$, its phase average has photon probabilities $p_k=\Tr(F_k\sigma)$. Dividing its Wigner function by the vacuum density gives $\sum_{k\ge0}p_k(-1)^kL_k(u)$, where $u=4|\alpha|^2$. At fixed $u$, convergence follows from trace-norm convergence of the diagonal state and boundedness of displaced parity. At $u=2$ the first three coefficients are $1,1,-1$, while Lemma~\ref{ex:lag} bounds the remaining absolute values by $37/45$. Hence
+\begin{align}
+ 0\le\sum_{k\ge0}p_k(-1)^kL_k(2)
+ \le1-2p_2-\frac{8}{45}\sum_{k\ge3}p_k\ .
+ \label{ex:gap}
+\end{align}
+This proves $p_2\le1/2$. If $p_2=1/2-\delta$, the population above two photons is at most $45\delta/4$, independently of energy. The state $\sigma_*$ attains equality and has nonnegative radial polynomial $(u-2)^2/4$.
+
+At equality, Eq.~\eqref{ex:gap} forces $p_k=0$ for $k\ge3$. The remaining radial polynomial is $(u-2)^2/4+p_1(u-2)$. Nonnegativity on both sides of $u=2$ forces $p_1=0$. Operator positivity leaves only $\sigma_{02}=\bra0\sigma\ket2$ undetermined. On the circle $u=2$ the diagonal contribution vanishes, while this matrix element contributes a second angular harmonic that takes both signs unless $\sigma_{02}=0$. This proves unrestricted uniqueness.
+
+For a maximizing sequence $(\sigma_j)$, Eq.~\eqref{ex:gap} forces the population above two photons to vanish. Gentle compression gives $\|\sigma_j-Q_2\sigma_jQ_2\|_1\le2\sqrt{1-\Tr(Q_2\sigma_j)}$. Compactness in $\cH^2$ yields trace-norm precompactness. Every limit point is Wigner positive and has two-photon probability $1/2$, and uniqueness identifies it with $\sigma_*$. The full sequence therefore converges.
+\end{proof}
+
+\section{Robustness and convergent semidefinite bounds}\label{app:operational}
+
+For a fixed finite number of modes the free set for Wigner negativity is $\mathcal F=\Dm$. In one mode we write $\mathcal F=\cW$ \cite{albarelli}. Mixtures of Gaussian states form the free set in the convex resource theory of non-Gaussianity \cite{takagi}. For generalized robustness one may add any noise state $\tau$ to the probe $\rho$ with relative weight $s=t-1\ge0$. The mixture is a free state $\sigma$ precisely when $t\sigma-\rho=(t-1)\tau$. The least feasible normalization is
+\begin{equation}
+ \Rgen(\rho)=\inf\{t\ge1:\rho\preceq t\sigma,\ \sigma\in\mathcal F\}.
+ \label{sm:domination}
+\end{equation}
+Absorb this normalization into $X=t\sigma$. With $\operatorname{cone}(\mathcal F)=\{t\sigma:t\ge0,\ \sigma\in\mathcal F\}$ the same cost becomes
+\begin{equation}
+ \Rgen(\rho)=\inf\{\Tr X:X\in\operatorname{cone}(\mathcal F),\ X\succeq\rho\}.
+ \label{sm:eq:oper-gauge}
+\end{equation}
+For $t>1$ the noise is recovered as $\tau=(t\sigma-\rho)/(t-1)$. Requiring Wigner-positive noise gives the standard robustness, denoted by the superscript $\mathrm{s}$,
+\begin{align}
+ \Rstd(\rho)=\inf\bigl\{t\ge1:\rho=t\sigma-(t-1)\tau,\
+ \sigma,\tau\in\mathcal F\bigr\}\ .
+ \label{eq:standard-def}
+\end{align}
+Both measures equal one on free states and obey $\Rgen\le\Rstd$. The infimum of an empty feasible set is $+\infty$.
+
+The operational interpretation of generalized robustness is known in finite dimensions \cite{takagiadv,takagiprx}. In infinite dimensions it involves the trace-norm lower-semicontinuous envelope $\Rlower$ \cite{regula}. A discrimination task $\mathcal T=(\{p_i,\Lambda_i\},\{M_i\})$ selects channel $\Lambda_i$ with prior $p_i$ and uses measurement effect $M_i$ to guess label $i$. Its success probability is $p_{\rm succ}(\rho,\mathcal T)=\sum_i p_i\Tr[M_i\Lambda_i(\rho)]$, and
+\begin{align}
+ \Rlower(\rho)=\sup_{\mathcal T}
+ \frac{p_{\rm succ}(\rho,\mathcal T)}
+ {\sup_{\sigma\in\mathcal F}p_{\rm succ}(\sigma,\mathcal T)}\ .
+ \label{eq:operationalratio}
+\end{align}
+The channel ensemble and readout are fixed for all inputs within each task. For the present free set, weak-star closedness of its cone \cite[Corollary~31]{lamishirokov} gives $\Rlower=\Rgen$ by Ref.~\cite[Theorem~12]{framework}. The following argument also proves attainment.
+
+\begin{slemma}\label{lem:oper-lsc}
+Whenever a finite noise weight suffices, an optimal comparison state exists. The generalized robustness is also lower semicontinuous in trace norm. If $\rho_i\to\rho$ in this norm, then $\Rgen(\rho)\le\liminf_i\Rgen(\rho_i)$.
+\end{slemma}
+\begin{proof}
+Along a subsequence realizing a finite $\liminf_i\Rgen(\rho_i)$ with $\rho_i\to\rho$ in trace norm, choose feasible $X_i$ satisfying $\Tr X_i\le\Rgen(\rho_i)+1/i$. They lie in a common multiple of $\mathcal B$, the weak-star compact set of positive operators with trace at most one and nonnegative Wigner functions defined in Sec.~\ref{app:extreme}. A weak-star limit point $X$ dominates $\rho$ by rank-one tests. The trace on positive operators is the supremum of finite-rank projection expectations, giving $\Rgen(\rho)\le\Tr X\le\liminf_i\Rgen(\rho_i)$. A constant input sequence proves attainment.
+\end{proof}
+
+In one mode, a second upper bound is obtained by certifying the sign of a polynomial on the whole phase plane. For a Hermitian operator $X$ on $\cH^N$ we have
+\begin{equation}
+ (WX)(z_\alpha)=\pi^{-1}e^{-2|\alpha|^2}f_X(u,v),\qquad
+ \alpha=u+iv,\qquad \deg f_X\le2N,
+ \label{sm:wigner-polynomial}
+\end{equation}
+where $u,v$ are real and $f_X$ is a real polynomial. Here $\boldsymbol v_N$ denotes the column of monomials in $u,v$ of total degree at most $N$. The sum-of-squares cone is
+\begin{align}
+ \mathcal C_N=\bigl\{X\succeq0\text{ on }\cH^N:
+ \exists\,G=G^{\mathsf T}\succeq0,\
+ f_X=\boldsymbol v_N^{\mathsf T}G\boldsymbol v_N\bigr\}\ .
+ \label{eq:oper-gram}
+\end{align}
+Here $G$ is a real Gram matrix and the superscript $\mathsf T$ denotes transpose. Matching polynomial coefficients is linear in $X$ and $G$. These cones are nested under zero extension and lie in $\operatorname{cone}(\mathcal F)$. Integration against a nondegenerate Gaussian produces a positive definite monomial moment matrix, which implies that each cone $\mathcal C_N$ is closed. Bounded polynomial integrals bound $\Tr G$, and coefficient convergence then supplies a convergent subsequence of positive Gram matrices.
+
+For a lower bound it suffices to test finitely many displaced parities. The output $T_j=\Phi_j(\rho)$ is supported on $Q_d\cH_m$, with $d=32j$. To compute $T_j$, it suffices to know the trace of the input and its matrix elements on $Q_j\cH_m$. Fix a dense sequence $(z_i)_{i\ge1}$ in $\mathbb R^{2m}$, and write $\Pi_i^{(d)}=Q_d\Pi(z_i)Q_d$ for the compressed parity. For $j,k\ge1$ the sampled problem is
+\begin{equation}
+ \begin{aligned}
+ b_{j,k}=\min_{X=X^\dagger}\quad &\Tr X\\
+ \text{subject to}\quad &X\succeq T_j,\qquad X\text{ on }Q_d\cH_m,\\
+ &\Tr(\Pi_i^{(d)}X)\ge0,\qquad 1\le i\le k .
+ \end{aligned}
+ \label{sm:eq:oper-lower}
+\end{equation}
+The program for the lower bound tests displaced parity at finitely many points for the channel output. The optical upper program in Eq.~\eqref{eq:oper-ppt-upper} and the single-mode polynomial program below both use the original probe.
+
+\begin{stheorem}\label{sm:hierarchy}
+Finite parity tests certify a lower bound on the noise cost for every probe $\rho$ on a fixed finite number of modes. The lower estimate of the robustness at hierarchy level $N$ is
+\begin{equation}
+ L_N(\rho)=\max_{1\le j,k\le N} b_{j,k}\ .
+ \label{sm:limitbelow}
+\end{equation}
+The estimates are nondecreasing in $N$ and converge to $\Rgen(\rho)$, including when $\Rgen(\rho)=+\infty$. For a single-mode probe of cutoff $J$, a globally nonnegative comparison from Eq.~\eqref{eq:oper-gram} gives the upper estimate for $N\ge J$,
+\begin{equation}
+ U_N(\rho)=\min\{\Tr X:X\succeq\rho,\ X\in\mathcal C_N\}\ .
+ \label{sm:limitabove}
+\end{equation}
+The upper estimates are nonincreasing in $N$ and converge to $\Rgen(\rho)$.
+\end{stheorem}
+\begin{proof}
+If $Y\in\operatorname{cone}(\mathcal F)$ and $Y\succeq\rho$, then $\Phi_j(Y)$ is feasible in Eq.~\eqref{sm:eq:oper-lower} and has the same trace. Hence $b_{j,k}\le\Rgen(\rho)$. At fixed $j$, send the uniform state on $Q_d$ and vacuum through the balanced beam splitters. Each retained number pattern of total $k\le d$ receives a weight of at least $2^{-k}/\Tr Q_d$ from retaining that entire pattern. The output is diagonal, Wigner positive and positive definite on $Q_d$. A sufficiently large multiple dominates $T_j$. This gives a common feasible trace bound. As $k$ increases, any accumulation point of minimizers satisfies all constraints on the dense sequence. Continuity of its Wigner function gives nonnegativity everywhere. The limiting cost is therefore the restricted robustness of $T_j$ and is at least $\Rgen(T_j)$. Trace-norm convergence $T_j\to\rho$ and Lemma~\ref{lem:oper-lsc} imply that the nondecreasing estimates $L_N(\rho)$ converge to $\Rgen(\rho)$, including the infinite case.
+
+For the upper bound, suppose that $\rho$ is supported on $\cH^J$ and $Y\succeq\rho$ is globally feasible. The required comparison follows from the operator inequality retained by the filter branch. With $c_j=(1+\lambda_j)^{-1}\to1$,
+\begin{equation}
+ \Phi_j(B)\succeq c_jK_jBK_j\quad (B\succeq0),\qquad
+ \Phi_j(Y)\succeq c_jK_j\rho K_j .
+ \label{sm:filter-order}
+\end{equation} For $j\ge J$, the contractions $K_j$ tend uniformly to the identity on $\cH^J$. Thus $\delta_j=\|\rho-c_jK_j\rho K_j\|_\infty\to0$, where $\|\cdot\|_\infty$ denotes the operator norm. The half-loss output $A_J=\mathcal L_{1/2}(\op J)$ has binomial weights and satisfies $A_J\succeq2^{-J}Q_J$. Consequently,
+\begin{align*}
+ Z_j=\Phi_j(Y)+2^J\delta_jA_J
+ \succeq c_jK_j\rho K_j+\delta_jQ_J\succeq\rho\ .
+\end{align*}
+This is a finite-support Wigner-positive operator of trace $\Tr Y+2^J\delta_j$. Lemma~\ref{sm:sos} supplies a positive correction $\Delta$ of arbitrarily small trace for which $Z_j+\Delta\in\mathcal C_N$ at some finite $N$. It remains above $\rho$. Nestedness of $\mathcal C_N$ inside $\operatorname{cone}(\mathcal F)$ makes $U_N(\rho)$ nonincreasing and bounded below by $\Rgen(\rho)$. Taking the infimum over $Y$ gives convergence to $\Rgen(\rho)$.
+\end{proof}
+
+\begin{stheorem}\label{th:oper-hierarchy}
+For a probe of finite total photon-number cutoff $J$, finite PPT inputs give nonincreasing upper bounds for $N\ge J$,
+\begin{align}
+ U_N^{\rm PPT}(\rho)=\min_{X\in\operatorname{cone}(\mathcal P_N)}
+ &\ \Tr X \nonumber\\[-2pt]
+ \text{subject to}\quad &\mathcal T_{\rm BS}(X)\succeq\rho .
+ \label{eq:oper-ppt-upper}
+\end{align}
+They converge to $\Rgen(\rho)$. Here $\operatorname{cone}(\mathcal P_N)$ allows arbitrary nonnegative multiples of the input density matrices.
+\end{stheorem}
+
+
+The set $\mathcal P_N$ consists of PPT density matrices on the two local cutoff spaces and $\mathcal T_{\rm BS}$ denotes the retained output map. A feasible input of trace $t>1$ yields the noise state $[\mathcal T_{\rm BS}(X)-\rho]/(t-1)$. The proof below constructs such inputs at trace arbitrarily close to the optimum.
+
+
+For the optical upper program, trace-norm density alone leaves open whether a feasible PPT comparison continues to dominate the probe. The following estimate settles this point in any fixed finite number of modes.
+
+\begin{slemma}\label{sm:ppt-order}
+Let $\rho=Q_J\rho Q_J$, and suppose a Wigner-positive comparison operator $Y$ dominates $\rho$. At every sufficiently large local cutoff $N$ there is an unnormalized PPT input $X_N$ whose retained output dominates $\rho$ and whose trace is at most $\Tr Y+o(1)$.
+\end{slemma}
+\begin{proof}
+For the displacement channel in Eq.~\eqref{sm:bsnoise}, form the bounded operator $M_v=\int g_v(z)D(z)\,d^{2m}z$ by strong integration. The isotropic Gaussian is invariant under common phase rotations, so $M_v$ commutes with $Q_J$. Strong continuity of displacements gives $M_v\to I$ strongly as $v\downarrow0$, uniformly on the finite-dimensional range of $Q_J$. Integrating $(D(z)-M_v)\rho(D(z)-M_v)^\dagger\succeq0$ gives
+\[
+ \mathcal N_v(Y)\succeq\mathcal N_v(\rho)\succeq M_v\rho M_v^\dagger .
+\]
+Set $v=v_N$, $t=1/(4v_N)$ as in Eq.~\eqref{sm:bschannel} and assume $N\ge J$. The thermal state $\vartheta_t$ commutes with $Q_{N-J}$. Its weight $a_{N,J}=\Tr(Q_{N-J}\vartheta_t)$ tends to one because the omitted weight is at most $m(t-1/2)/(N-J+1)$. The product of $M_v\rho M_v^\dagger$ and $Q_{N-J}\vartheta_tQ_{N-J}$ has at most $N$ photons in total across both registers. After inverse mixing it still lies in the range of the local projector $P_N$. Comparing with Eq.~\eqref{sm:bslift}, compressing on the inputs, and taking the retained output therefore gives
+\begin{equation}
+ \mathcal T_{\rm BS}\!\left(P_N\Omega_v(Y)P_N\right)
+       \succeq a_{N,J}M_v\rho M_v^\dagger .
+ \label{sm:finitepptorder}
+\end{equation}
+Both the right-hand side and $\rho$ are supported on $Q_J$. Their difference has operator norm $\delta_N=\|\rho-a_{N,J}M_v\rho M_v^\dagger\|_\infty\to0$, so adding $\delta_N Q_J$ to the right-hand side covers the probe.
+
+Write $d_J=\Tr Q_J$ and let $\gamma_0$ denote the $m$-mode vacuum projector. The separable reference input $S_J=(Q_J/d_J)\otimes\gamma_0$ has a number-diagonal output with $\mathcal T_{\rm BS}(S_J)\succeq2^{-J}Q_J/d_J$ by the survival probabilities above. The input
+\[
+ X_N=P_N\Omega_v(Y)P_N+2^Jd_J\delta_N S_J
+\]
+is PPT, supported on $P_N$, and has the asserted domination and trace bounds.
+\end{proof}
+Every feasible matrix in Eq.~\eqref{eq:oper-ppt-upper} supplies a Wigner-positive comparison of the same trace. The program is feasible for $N\ge J$ by scaling $S_J$, and a trace sublevel set of positive matrices is compact, so a minimum exists. The feasible sets embed into each other at increasing $N$. Applying Lemma~\ref{sm:ppt-order} to each globally feasible $Y$ and taking the infimum proves convergence from above. Together with Eq.~\eqref{sm:limitbelow}, this gives two-sided certificates for finite Fock probes.
+
+The optical certificate also explains the relation to polynomial sums of squares. For a one-mode output and $X\in\operatorname{cone}(\mathcal P_N)$, the register pair in $X^{T_B}$ still has total photon number at most $2N$. A balanced beam splitter and a quarter rotation of the discarded mode turn the commuting quadratures of Sec.~\ref{sm:optical} into the two position coordinates. These passive transformations preserve that total cutoff. Each eigenvector of positive weight in the transformed $X^{T_B}$ has a position wave function equal to a Gaussian times a polynomial of total degree at most $2N$, by the Fock wave functions. Its position probability contributes the squares of the real and imaginary polynomial parts. Thus the retained Wigner function divided by the vacuum density is a sum of squares, and $\mathcal T_{\rm BS}(X)\in\mathcal C_{2N}$. In particular $U_{2N}(\rho)\le U_N^{\rm PPT}(\rho)$ whenever the optical upper program is feasible.
+
+The dual of Eq.~\eqref{sm:eq:oper-lower} converts a sampled constraint into a witness on the original oscillator. In the dual, $H$ acts on $Q_d\cH_m$, $I_d$ is the identity there, and $y_i$ is the nonnegative weight at point $z_i$. The program is
+\begin{equation}
+ \begin{aligned}
+ \max_{H,\,y_1,\ldots,y_k}\quad &\Tr(HT_j)\\
+ \text{subject to}\quad &H=I_d-\sum_{i=1}^k y_i\Pi_i^{(d)}\succeq0,\qquad
+ y_i\ge0\quad (1\le i\le k).
+ \end{aligned}
+ \label{sm:dual}
+\end{equation}
+A large multiple of a mixture of $\mathcal T_{\rm BS}(S_d)$ and vacuum gives strict primal feasibility, including strict Wigner positivity. Strong duality identifies the maximum in Eq.~\eqref{sm:dual} with $b_{j,k}$. The trace adjoint $\Phi_j^*$ satisfies $\Tr[\Phi_j^*(H)A]=\Tr[H\Phi_j(A)]$ for trace-class $A$. For any feasible $H$, the resulting bounded positive witness $\Phi_j^*(H)$ has expectation at most one on every Wigner-positive input. If $\rho$ has finite Fock support and $X\succeq\rho$ is any feasible upper certificate, the two feasible points give
+\begin{equation}
+ \Tr\!\left[\Phi_j^*(H)\rho\right]=\Tr(HT_j)
+ \ \le\ \Rgen(\rho)\ \le\ \Tr X .
+ \label{sm:certificate-interval}
+\end{equation}
+Theorem~\ref{sm:hierarchy} guarantees intervals of arbitrarily small width, including when the optimal comparison in the full space has infinite Fock support. The lower bound remains valid for probes of infinite support.
+
+For a number state, the photon-counting threshold determines the generalized robustness,
+\begin{align}
+ \Rgen(F_n)=1/\omega_n\ .
+ \label{ex:reciprocal}
+\end{align}
+Phase averaging preserves both Wigner positivity and the $n$-photon probability. For a diagonal comparison state, $t\sigma\succeq F_n$ is equivalent to $t\bra n\sigma\ket n\ge1$. A thermal state ensures $\omega_n>0$, and minimizing over $t$ proves the identity. In particular $\Rgen(F_2)=2$. For $\rho_p=(1-p)F_0+pF_2$ with $0\le p\le1$,
+\begin{align}
+ \Rgen(\rho_p)=\Rstd(\rho_p)=\max\{1,2p\}\ .
+ \label{ex:two-line}
+\end{align}
+The witness $2F_2$ gives the lower bound $2p$. For $p\le1/2$, the identity $\rho_p=(1-2p)F_0+2p\sigma_*$ proves Wigner positivity. For $p>1/2$, adding $(2p-1)F_0$ gives $2p\sigma_*$ and attains both bounds. In this regime every optimal normalized output must maximize the two-photon probability. Uniqueness in Theorem~\ref{ex:two} then fixes vacuum as the only optimal noise.
+
+\section{A positive sum-of-squares perturbation}\label{app:sos}
+
+\begin{slemma}\label{sm:sos}
+A finite-support Wigner-positive comparison operator can acquire a sum-of-squares certificate at arbitrarily small additional trace cost. For each single-mode $Z\in\operatorname{cone}(\mathcal F)$ of finite Fock support and each trace tolerance $\eta>0$, there are a cutoff $N$ and a correction $\Delta$ such that
+\begin{equation}
+ \Delta\succeq0,\qquad \Tr \Delta<\eta,\qquad Z+\Delta\in\mathcal C_N .
+ \label{sm:sos-correction}
+\end{equation}
+In particular, the corrected operator continues to dominate any probe dominated by $Z$.
+\end{slemma}
+\begin{proof}
+Here $f_Z(u,v)$ denotes the polynomial obtained by dividing the Wigner function of $Z$ by the vacuum Wigner function, as in Eq.~\eqref{sm:wigner-polynomial}. It is nonnegative and attains its minimum. Indeed, if the highest occupied level is $h>0$, the diagonal entry $\bra h Z\ket h>0$ gives a leading homogeneous term proportional to $(u^2+v^2)^h$ with positive coefficient. Thus $f_Z$ tends to infinity as $|\alpha|\to\infty$. For vacuum support or $Z=0$, it is constant. Lasserre's additive approximation theorem~\cite{lasserre} therefore applies. For each $\epsilon>0$ and all sufficiently large $N$, the polynomial
+\[
+ f_Z+\epsilon\sum_{\ell=0}^N (u^{2\ell}+v^{2\ell})/\ell!
+\]
+is a sum of squares. We may replace its perturbation by the radial polynomial $2\epsilon\sum_{\ell=0}^N|\alpha|^{2\ell}/\ell!$. The radial polynomial minus the original perturbation is a sum of even monomials with nonnegative coefficients, hence itself a sum of squares.
+
+This radial perturbation corresponds to a positive operator. Under pure loss of transmissivity $1/2$, the state $A_\ell=\mathcal L_{1/2}(\op\ell)$ has diagonal weights $2^{-\ell}\binom{\ell}{r}$ for $0\le r\le\ell$. Dividing its Wigner function by the vacuum Wigner function gives $(2|\alpha|^2)^\ell/\ell!$ \cite{vh}. Thus the required operator is
+\[
+ \Delta=2\epsilon\sum_{\ell=0}^N2^{-\ell}A_\ell,\qquad
+ \Tr \Delta<4\epsilon .
+\]
+Choosing $4\epsilon\le\eta$ gives the required trace bound.
+\end{proof}
+
+\section{Optimal noise for states with at most one photon}\label{app:coherent}
+
+The vacuum--one-photon calculation extends to any fixed number $m$ of modes. Here $\mathcal F=\Dm$ and $\parity{\rho}{z}=\pi^m(W\rho)(z)$. For optical amplitudes $\alpha,\beta\in\mathbb C^m$, the product coherent state $\ket\beta=\bigotimes_{i=1}^m\ket{\beta_i}$ satisfies $\parity{\op\beta}{z_\alpha}=e^{-2\|\alpha-\beta\|^2}$. A related measure based on bounded witnesses was evaluated for a photon under pure loss in Ref.~\cite[Sec.~V]{chatterjee}.
+
+\begin{stheorem}\label{ex:depth}
+For any fixed number $m$ of modes, consider a state $\rho$ with at most one photon in total. Mixing with a coherent state removes its Wigner negativity at the minimum relative weight $\mu$. If the Wigner function takes negative values, $\mu$ is the magnitude of the most negative displaced-parity expectation. For all states in this sector,
+\begin{equation}
+ \mu=\pi^m\sup_z[-(W\rho)(z)]_+,\qquad [a]_+=\max(0,a).
+ \label{sm:depth}
+\end{equation}
+The two robustness measures are
+\begin{align}
+ \Rgen(\rho)=\Rstd(\rho)=1+\mu\ .
+ \label{ex:depth-eq}
+\end{align}
+If $\mu>0$, the Wigner function has a unique minimum at $z_*=z_{\alpha_*}$, and $\op{\alpha_*}$ is optimal noise for both measures.
+\end{stheorem}
+\begin{proof}
+Any feasible decomposition $\rho+s\tau=(1+s)\sigma$ has $W\sigma\ge0$ and $\parity{\tau}{z}\le1$, giving $s\ge \mu$. At $\mu=0$ the input is free. For $\mu>0$, use the basis consisting of the vacuum followed by one photon in each mode in turn. With $A$ the one-photon block and $c$ the column of coherences with the vacuum,
+\begin{align*}
+ \rho=\begin{pmatrix}1-\Tr A&c^\dagger\\c&A\end{pmatrix},\qquad A\succeq0\ .
+\end{align*}
+In optical coordinates the displaced-parity matrix elements give
+\begin{align*}
+ \pi^m(W\rho)(z_\alpha)&=e^{-2\|\alpha\|^2}P(\alpha),\\
+ P(\alpha)&=1-2\Tr A+4\operatorname{Re}(\alpha^\dagger c)
+                         +4\alpha^\dagger A\alpha\ .
+\end{align*}
+The real quadratic polynomial $P$ is convex. Its negative set is convex, $h=\log(-P)$ is concave there, and $h-2\|\alpha\|^2$ is strictly concave. The continuous Wigner function vanishes at infinity and attains its negative minimum at a unique $\alpha_*$. Stationarity in real and imaginary coordinates gives $\nabla h(\alpha_*)=4\alpha_*$. The tangent-plane bound for $h$ implies
+\begin{align}
+ -\pi^m(W\rho)(z_\alpha)&\le \mu e^{-2\|\alpha-\alpha_*\|^2}\nonumber\\
+ &=\mu\parity{\op{\alpha_*}}{z_\alpha}\ .
+ \label{ex:coherent-majorant}
+\end{align}
+The inequality also holds wherever $W\rho\ge0$. Thus $\rho+\mu\op{\alpha_*}$ is Wigner positive, and the coherent state attains the lower bound for both measures.
+\end{proof}
+
+A displaced-parity measurement gives a discrimination task attaining Eq.~\eqref{ex:depth-eq}. For $\mu>0$, the channel labels $j=0,1$ have equal prior probabilities. Channel $j$ measures $\Pi(z_*)$ and returns bit $j$ on odd parity and $1-j$ on even parity. Guessing the returned bit gives, on input $\eta$,
+\begin{equation}
+ p_{\rm succ}(\eta)=\frac{1-\parity{\eta}{z_*}}{2}.
+ \label{eq:parity-success}
+\end{equation} The largest free-input value is $1/2$, attained by $(\rho+\mu\op{\alpha_*})/(1+\mu)$, while the probe attains $(1+\mu)/2$. This realizes the ratio in Eq.~\eqref{eq:operationalratio}. For states with higher photon numbers, the bound $s\ge\mu$ on the relative noise weight can be strict. In one mode, for $F_2$ the expectation is $e^{-u/2}[(u-2)^2/2-1]$ with $u=4|\alpha|^2$ and has minimum strictly greater than $-1$, whereas $\Rgen(F_2)=2$.
+
+\begin{scorollary}\label{ex:cutoff}
+For a single-mode probe on $\cH^1$ whose Wigner function has a negative minimum at $z_*\ne0$, every finite cutoff overestimates the optimal noise cost. Here $\mathcal F_N=\cW^N$ is the set of free states below cutoff $N$. The restricted cost is
+\begin{equation}
+ R_{\mathcal F_N}(\rho)=\min\{t\ge1:t\sigma\succeq\rho,\ \sigma\in\mathcal F_N\}.
+ \label{sm:restricted-cost}
+\end{equation}
+For each $N\ge1$, let $\nu_N$ be the largest eigenvalue of $Q_N\Pi(z_*)Q_N$ on $\cH^N$. Then
+\begin{equation}
+ R_{\mathcal F_N}(\rho)\ge 1+\mu/\nu_N>\Rgen(\rho),\qquad 0<\nu_N<1.
+ \label{sm:ex:cutoff-eq}
+\end{equation}
+\end{scorollary}
+\begin{proof}
+For any feasible $t=1+s$, the noise $\tau=((1+s)\sigma-\rho)/s$ is supported on $\cH^N$. Its parity expectation gives $\mu\le s\parity{\tau}{z_*}\le s\nu_N$. Vacuum has positive displaced-parity expectation, implying $\nu_N>0$. Equality $\nu_N=1$ would require a unit vector $\sum_{k=0}^N c_k\ket k$ with even parity about $z_*$. Its Bargmann polynomial $f(v)=\sum_{k=0}^N c_kv^k/\sqrt{k!}$ for $v\in\mathbb C$ would obey the following relation, with $\bar\alpha_*$ the complex conjugate of $\alpha_*$,
+\begin{align*}
+ f(v)=e^{2\alpha_*v-2|\alpha_*|^2}f(2\bar\alpha_*-v)\ .
+\end{align*}
+Along $v=r\bar\alpha_*$ as $r\to+\infty$, the right side grows exponentially times a nonzero polynomial, whereas the left side grows at most polynomially. This excludes $\nu_N=1$ and proves the strict bound.
+\end{proof}
+
+A pure vacuum--one-photon superposition with both amplitudes nonzero is non-Gaussian, hence has $\mu>0$ by Hudson's theorem \cite{hudson}. Its nonzero coherence gives $\nabla(W\rho)(0)\ne0$, implying $z_*\ne0$. For the example $\ket\psi=\sqrt{2/3}\ket0+\sqrt{1/3}\ket1$, dividing the Wigner function by the vacuum Wigner function gives
+\begin{equation}
+ P(\alpha)=\frac{1+4\sqrt2\operatorname{Re}\alpha+4|\alpha|^2}{3}.
+ \label{sm:figure-polynomial}
+\end{equation}
+Stationarity gives $\alpha_*=-1/2$ and
+\begin{align}
+ \Rgen(\op\psi)=1+\frac{2(\sqrt2-1)}{3\sqrt e}\simeq1.16749\ .
+ \label{ex:example}
+\end{align}
+The coherent state $\op{-1/2}$ is an optimal noise state. For noise restricted to $\cH^1$, the compression of $\Pi(z_{\alpha_*})$ in the basis $\{\ket0,\ket1\}$ is $e^{-1/2}\bigl(\begin{smallmatrix}1&-1\\-1&0\end{smallmatrix}\bigr)$. Its largest eigenvalue is $\nu_1=(1+\sqrt5)/(2\sqrt e)$, giving a relative noise weight of at least $\mu/\nu_1\simeq0.17067$. In the binary discrimination task the probe succeeds with probability approximately $0.58374$, compared with $1/2$ for the best Wigner-positive input. For any such probe $\rho$, the nested cutoff faces make $R_{\mathcal F_N}(\rho)$ nonincreasing in $N$. The bounds $\Rgen(\rho)\le R_{\mathcal F_N}(\rho)\le U_N(\rho)$ and Sec.~\ref{app:operational} give convergence to $\Rgen$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[page=1,width=0.54\linewidth]{single_rail_robustness.pdf}
+\caption{Generalized robustness of states supported on vacuum and one photon as a function of the one-photon probability $p=\bra1\rho\ket1$ and coherence $2|\rho_{01}|$, where $\rho_{01}=\bra0\rho\ket1$. The solid outer arc bounds the physical states and the dashed inner arc bounds the Wigner-positive states~\cite{qian}. The thin contours mark $\Rgen=1.1,1.4,1.7$. The dot marks $\ket\psi=\sqrt{2/3}\ket0+\sqrt{1/3}\ket1$.}
+\label{fig:rail-robustness}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[page=2,width=0.54\linewidth]{single_rail_robustness.pdf}
+\caption{Displaced-parity expectations along $\operatorname{Im}\alpha=0$ for the probe $\rho=\op\psi$ marked in Fig.~\ref{fig:rail-robustness}, the weighted noise $\mu\tau$, and the output $\sigma_{\rm opt}=(\rho+\mu\tau)/(1+\mu)$. Here $\tau=\op{-1/2}$ and $\mu$ is the optimal relative weight. At $\alpha=-1/2$, the probe and output expectations are $-\mu$ (circle) and zero (diamond).}
+\label{fig:rail-parity}
+\end{figure}
+
+\section{Separation of standard and generalized robustness}\label{app:separation}
+
+In one mode with free set $\mathcal F=\cW$, requiring Wigner-positive noise can increase the cost beyond generalized robustness. An unbounded separation is known for optical nonclassicality with coherent-state mixtures as the free set \cite{regula,framework}. The larger free set considered here also exhibits this behavior, including for probes with finite Fock support.
+
+\begin{stheorem}\label{th:noise-cost}
+For single-mode probes arbitrarily close to vacuum, the weight of Wigner-positive noise needed to remove negativity can be arbitrarily large. Along the same sequence the weight of arbitrary noise needed tends to zero. The probes $\eta_j$ can all have finite Fock support, with
+\begin{align*}
+ \|\eta_j-\op0\|_1\to0,\qquad
+ \Rgen(\eta_j)\to1,\qquad
+ \Rstd(\eta_j)\to\infty\ .
+\end{align*}
+Each $\Rstd(\eta_j)$ is finite. On the full oscillator space there also exists a state with $\Rgen\le2$ and $\Rstd=\infty$.
+\end{stheorem}
+\begin{proof}
+The construction uses interference between two vacua squeezed along orthogonal quadratures \cite{sanderssqueezed,azumasqueezed}. Their incoherent mixture controls generalized robustness, while the growing absolute Wigner integral forces the standard robustness to increase. The finite-output channels transfer this separation to finite-support probes. No common energy bound is imposed on the resulting sequence.
+
+To bound the standard robustness, consider the absolute Wigner integral $\|W\rho\|_{L^1}=\int_{\mathbb R^2}|(W\rho)(z)|\,d^2z$, which can be infinite \cite{albarelli}. Every free state has a Wigner function of integral one, as can also be seen by convolving with the vacuum Gaussian and integrating the resulting normalized Husimi density. Applying the triangle inequality to a standard decomposition $\rho=t\sigma-(t-1)\tau$ with $\sigma,\tau\in\mathcal F$ gives
+\begin{equation}
+ \Rstd(\rho)\ge \tfrac12(1+\|W\rho\|_{L^1}).
+ \label{eq:standard-wlone}
+\end{equation}
+
+To keep generalized robustness bounded, take the incoherent mixture of the two squeezed vacua as the comparison state. Their normalized wave functions are $g_b(x)=(b/\pi)^{1/4}\exp(-b x^2/2)$ with $b=a$ and $b=1/a$, $a>1$, and their overlap is $c=[2/(a+a^{-1})]^{1/2}$. Write $G_b=\op{g_b}$ and $\rho_c=\op{\psi_c}$, where $\ket{\psi_c}=(\ket{g_a}+\ket{g_{1/a}})/\sqrt{2(1+c)}$. Both $G_b$ are free. Positivity of the outer product of $\ket{g_a}-\ket{g_{1/a}}$ with itself yields
+\[
+ \rho_c\preceq \frac{2}{1+c}\,\frac{G_a+G_{1/a}}2,\qquad
+ \Rgen(\rho_c)\le\frac{2}{1+c}.
+\]
+As the overlap $c$ decreases, interference in $W\rho_c$ makes the lower bound in Eq.~\eqref{eq:standard-wlone} grow. In coordinates $z=(x,\xi)$, put $h=2(a-a^{-1})/(a+a^{-1})$. Direct Gaussian integration gives
+\begin{align}
+ (W G_b)(z)&=\pi^{-1}e^{-b x^2-\xi^2/b},\nonumber\\
+ \operatorname{Re}\big[W(\ket{g_a}\bra{g_{1/a}})\big](z)
+   &=\frac{c}{\pi}e^{-c^2|z|^2}\cos(hx\xi).
+ \label{eq:squeezed-cross}
+\end{align}
+Test $W\rho_c$ against $\cos(hx\xi)$, which is bounded in modulus by one. The two diagonal terms have positive integrals. Indeed for $A,B>0$ and real $v$, integrating first over $\xi$ gives
+\[
+ \int_{\mathbb R^2} e^{-Ax^2-B\xi^2}\cos(vx\xi)\,dx\,d\xi
+ =\frac{\pi}{\sqrt{AB+v^2/4}} .
+\]
+For the cross term, $\cos^2(hx\xi)=[1+\cos(2hx\xi)]/2$, and the second term again has positive integral. Hence
+\begin{equation}
+ \|W\rho_c\|_{L^1}\ge\frac{1}{2c(1+c)},\qquad
+ \Rstd(\rho_c)\ge\frac12+\frac{1}{4c(1+c)} .
+ \label{eq:squeezed-gap}
+\end{equation}
+The thermal state $\tau_c$ with Wigner density $(c^2/\pi)e^{-c^2|z|^2}$ is physical for $0<c\le1$. Equation~\eqref{eq:squeezed-cross} gives $W(\rho_c+s\tau_c)\ge0$ for $s=1/[c(1+c)]$. Thus $\Rstd(\rho_c)\le1+s$ is finite for each $c>0$. For example, $c=1/8$ gives $\Rgen\le16/9$ and $\Rstd\ge41/18$.
+
+To obtain finite Fock support, we apply $\Phi_N$ to each squeezed superposition. The channel preserves both types of feasible decomposition, yielding $\Rgen(\Phi_N(\rho_c))\le2$ and $\Rstd(\Phi_N(\rho_c))<\infty$. At fixed $c$, Eq.~\eqref{sm:eq:wigconv} turns trace-norm convergence into pointwise convergence of the Wigner functions. Fatou's lemma gives
+\[
+ \liminf_{N\to\infty}\|W(\Phi_N\rho_c)\|_{L^1}\ge\|W\rho_c\|_{L^1}.
+\]
+For each $j\ge2$, first choose $c$ so small that $\|W\rho_c\|_{L^1}>j^2$, then choose $N$ so large that $\theta_j=\Phi_N(\rho_c)$ satisfies $\|W\theta_j\|_{L^1}\ge j^2$. Mixing $\theta_j$ with vacuum gives the finite-support state $\eta_j=(1-j^{-1})\op0+j^{-1}\theta_j$. It obeys $\|\eta_j-\op0\|_1\le2/j$ and, by convexity, $\Rgen(\eta_j)\le1+1/j$ and $\Rstd(\eta_j)<\infty$. The reverse triangle inequality gives $\|W\eta_j\|_{L^1}\ge j-(1-j^{-1})$. Equation~\eqref{eq:standard-wlone} then gives the divergence of the standard cost in Theorem~\ref{th:noise-cost}.
+
+For the single state of infinite standard robustness, displace successive squeezed superpositions so that most of each absolute Wigner integral lies in its own disk. Choose $\rho_j$ with $\|W\rho_j\|_{L^1}\ge2^j+1$ for $j\ge1$. The Gaussian envelopes in Eq.~\eqref{eq:squeezed-cross} make these integrals finite. For each $j$, choose a disk outside which the absolute integral is at most one, and displace the states so that the resulting disks $E_j$ are pairwise disjoint. Write $\widetilde\rho_j$ for the displaced states and $w_j$ for their Wigner functions.
+
+The mixture $\rho=\sum_{j\ge1}2^{-j}\widetilde\rho_j$ converges in trace norm and is dominated by twice the corresponding mixture of displaced free comparison states, giving $\Rgen(\rho)\le2$. Every displaced parity operator has unit norm, giving uniform convergence of the Wigner-function series. On $E=\bigcup_{j=1}^n E_j$, the reverse triangle inequality on each disk gives
+\begin{align*}
+ \int_E |W\rho|
+ &\ge \sum_{j=1}^n2^{-j}\int_{E_j}|w_j|
+       -\sum_{j\ge1}2^{-j}\int_{\mathbb R^2\setminus E_j}|w_j|\\
+ &\ge n-1 .
+\end{align*}
+The contribution from $w_j$ on its own disk is at least $2^j$, while all contributions outside their respective disks have total weighted absolute integral at most one. Taking $n\to\infty$ gives $\|W\rho\|_{L^1}=\infty$, and Eq.~\eqref{eq:standard-wlone} yields $\Rstd(\rho)=\infty$. The construction imposes no bound on the mean energy of this state.
+\end{proof}
+
+\section{Construction of the finite-output channel}\label{app:construction}
+Working with positive density operators imposes the quantum positivity conditions that otherwise constrain phase-space densities through their symplectic Fourier transforms \cite{narcowichoconnell1986}. Our conventions agree with Ref.~\cite{cerf}. In one mode, $a$ is the annihilation operator, $\hat n=a^\dagger a$, and $D(z_\alpha)=\exp(\alpha a^\dagger-\bar\alpha a)$ in optical coordinates. The multimode displacement is the product of the one-mode operators. Displaced photon counting measures the expectation in Eq.~\lettereqref{eq:wigconv} \cite{banaszekpropose,banaszekmeasure}.
+
+We need an upper bound on the negativity introduced by truncation that works for every Wigner-positive input. For $m$ modes with annihilation operators $a_i$, write $\hat n_{\rm tot}=\sum_{i=1}^m a_i^\dagger a_i$. For $z\in\mathbb R^{2m}$ with optical amplitude $\alpha\in\mathbb C^m$, write $s=\|z\|^2=2\|\alpha\|^2$ for the squared phase-space radius in this proof. The identity $\Pi(z)=D(2z)(-1)^{\hat n_{\rm tot}}$ gives the vacuum displaced-parity expectation $e^{-s}$. At cutoff $N\ge1$, take $M=32N$ for the reference state and choose the filter strength $t=t_N$ so that the largest discarded amplitude $u$ decays polynomially,
+\begin{equation}
+ \begin{aligned}
+ t&=(N+1)^{-(m+4)/(N+1)},\\
+ K_N&=Q_N t^{\hat n_{\rm tot}},\qquad u=t^{N+1}.
+ \end{aligned}
+ \label{eq:fockfilter}
+\end{equation}
+The filter $A\mapsto TAT$, with $T=t^{\hat n_{\rm tot}}$, preserves Wigner positivity~\cite[Lemma~30]{lamishirokov}. On each input mode,
+mix the state with a vacuum auxiliary mode at a beam splitter of amplitude transmissivity $t$ and project the auxiliary output onto vacuum \cite{attenuator}. On
+$\ket n$ the remaining Kraus operator multiplies the amplitude by $t^n$.
+In phase space this procedure acts by a product with the vacuum Wigner
+function, a linear canonical change of variables, and an overlap with
+the vacuum Wigner function integrated over the auxiliary output. All
+three operations preserve nonnegativity, including for correlated
+inputs. The overlap is well defined by the Hilbert--Schmidt isometry for the Wigner transform. The operator-norm bound $\|T-K_N\|_\infty=u$ yields, for every $\sigma\in\Dm$,
+\begin{equation}
+ \parity{K_N\sigma K_N}{z}\ge-\|T\sigma T-K_N\sigma K_N\|_1\ge-2u .
+ \label{eq:fockdiskerror}
+\end{equation}
+
+Inside the ball $s\le M$, the reference state must have enough Wigner density everywhere to compensate for the absolute error in Eq.~\eqref{eq:fockdiskerror}. To construct it, apply pure loss $\mathcal L_{1/2}$ of power transmissivity $1/2$ in each mode to a uniform mixture of product number states. There are $d_M=\binom{M+m}{m}$ such states $\ket{\boldsymbol j}=\bigotimes_{i=1}^m\ket{j_i}$ with total photon number $|\boldsymbol j|=\sum_i j_i\le M$. Their outputs give the radial reference
+\begin{align}
+ \tau_M&=\frac{1}{d_M}\sum_{|\boldsymbol j|\le M}
+      \mathcal L_{1/2}^{\otimes m}(\op{\boldsymbol j}),\nonumber\\
+ v_M(s)&= \parity{\tau_M}{z}=\frac{e^{-s}}{d_M}\sum_{k=0}^{M}\frac{s^k}{k!}.
+ \label{eq:radial-reference}
+\end{align}
+In one mode the half-loss output of $\ket j$ has displaced-parity expectation $e^{-s}s^j/j!$~\cite[Eq.~(5)]{vh}. The multinomial theorem combines the contributions of all multiindices of degree $k$, giving Eq.~\eqref{eq:radial-reference}. Thus $\tau_M$ is Wigner positive and supported on $Q_M$. Its radial profile decreases with $s$. Keeping the last summand at $s=M$ gives $v_M(s)\ge1/C_M$ throughout the ball, where $C_M=d_M e^M M!/M^M$. At fixed $m$, Stirling's formula gives $C_M=O(M^{m+1/2})$.
+
+Outside the ball, both the truncated input and the reference can be arbitrarily small. We therefore bound the absolute displaced-parity expectation of the truncated input relative to $v_M(s)$. For $s\ge M$, normally order $D(2z)$ in the collective mode with annihilation operator $b_\alpha=\sum_i\bar\alpha_i a_i/\|\alpha\|$. On the cutoff subspace, $\|b_\alpha Q_N\|_\infty=\sqrt N$. The lowering exponential preserves this subspace, and the final projection compresses the raising exponential back to it. Both sums therefore end at degree $N$, which gives
+\begin{align}
+ \|Q_N\Pi(z)Q_N\|_\infty
+ &\le e^{-s}
+     \left(\sum_{j=0}^N\frac{(2Ns)^{j/2}}{j!}\right)^2\notag\\
+ &\le e^{-s}(s/M)^N\exp(2\sqrt{2NM})\notag\\
+ &\le C_M e^{-M/2}v_M(s).
+ \label{eq:fockexterior}
+\end{align}
+At $M=32N$ the exponent simplifies to $2\sqrt{2NM}=M/2$. For the last inequality use
+$v_M(s)\ge e^{-s}s^M/(d_M M!)$. As $K_N\sigma K_N$ is supported on
+$Q_N$ and has trace at most one, Eq.~\eqref{eq:fockexterior} also bounds
+the absolute value of its displaced-parity expectation there. Equations~\eqref{eq:fockdiskerror}
+and~\eqref{eq:fockexterior} give $\parity{K_N\sigma K_N+\lambda_N\tau_M}{z}\ge0$ for every free $\sigma$, with
+\[
+ \lambda_N=C_M(2u+e^{-M/2})\longrightarrow0.
+\]
+The factor $32$ is a convenient choice. For $M=\lceil bN\rceil$ with any fixed $b>8$, the same exterior estimate uses $e^{-M+2\sqrt{2NM}}$ in place of $e^{-M/2}$, which still decays exponentially. The polynomial part of $\lambda_N$ comes from $u$. With $t=(N+1)^{-q/(N+1)}$ it is $O(N^{m+1/2-q})$ for a fixed exponent $q>m+1/2$. Equation~\eqref{sm:channel} returns the trace discarded by the filter to vacuum.
+
+The three terms in the numerator of Eq.~\eqref{sm:channel} define completely positive maps. Their total trace is $(1+\lambda_N)\Tr A$, and the vacuum term has nonnegative Wigner function on positive inputs. This proves the preservation and support assertions of Eq.~\eqref{eq:finitechannelprops}. The operators $K_N$ are contractions
+that converge strongly to the identity. Hence $K_N\rho K_N\to\rho$
+in trace norm by finite-rank approximation. The discarded trace
+$\Tr[(I-K_N^2)\rho]$ and the weight $\lambda_N$ both tend to zero.
+
+For a Wigner-positive input, every output belongs to the finite-dimensional compact convex face $\Dmn{M}$ and has a finite extreme-point decomposition by the Krein--Milman theorem \cite{kreinmilman1940}. Their trace-norm convergence gives the forward inclusion in Eq.~\lettereqref{eq:finitegen}. The unit norm of displaced parity makes Wigner positivity closed under trace-norm limits, giving the reverse inclusion. This proves the generation statement without an energy assumption. The selection of individual extreme components is justified in Sec.~\ref{app:extreme}.
+
+\section{Weak-star compactness and approximation of extreme states}\label{app:extreme}
+For an extreme target, every extreme-point decomposition of the approximating outputs must concentrate near that target. A weak-star limit can lose trace, which leads us to work with subnormalized operators. On the trace class of $\cH_m$, $A_i\to A$ weak-star means $\Tr(A_i B)\to\Tr(AB)$ for every compact operator $B$. The set
+\[
+ \mathcal B=\{A\succeq0:\Tr A\le1,\ \parity{A}{z}\ge0\ \text{for all }z\}
+\]
+is weak-star compact and metrizable. The trace-class unit ball has these properties, and rank-one tests detect positivity. To impose Wigner positivity, integrate the Wigner function against any nonnegative smooth function of compact support. Each integral pairs $A$ with a compact Weyl operator, and continuity of the Wigner function makes these tests equivalent to pointwise nonnegativity.
+
+An extreme state $\rho$ of $\Dm$ remains extreme in $\mathcal B$. If a nontrivial mixture in $\mathcal B$ has trace one, both components must have trace one and hence belong to $\Dm$.
+Let $\sigma_N$ be any sequence of finite-support Wigner-positive states converging in trace norm to $\rho$, for instance $\Psi_N(\rho)$ or $\Phi_N(\rho)$. View any decomposition of $\sigma_N$ into extreme points of its finite face as a probability measure on $\mathcal B$, with an atom of the corresponding weight at each component. By compactness these measures have weakly convergent subsequences. Trace-norm convergence forces each limiting measure to have barycenter $\rho$.
+
+Extremality forces each such limit to be the point mass at $\rho$. A countable family of compact-operator evaluations separates points of $\mathcal B$. If the limiting measure were not a point mass, some continuous real affine functional would have nonzero variance under it. Splitting at an intermediate value of that functional gives two distinct conditional barycenters whose proper convex mixture equals $\rho$. This contradicts extremality. Hence the whole sequence of measures converges weakly to the point mass at $\rho$.
+
+Unit trace of the target turns this weak-star concentration into trace-norm concentration. Indeed, take a finite-rank projection $P$ capturing trace at least $1-\varepsilon$ of $\rho$. If $A\in\mathcal B$ tends weak-star to $\rho$, its finite block $PAP$ tends to $P\rho P$ in trace norm, and eventually $\Tr[(I-P)A]\le1-\Tr(PA)\le2\varepsilon$. The estimate $\|A-PAP\|_1\le2\sqrt{\Tr[(I-P)A]}$ controls the omitted block for both $A$ and $\rho$. Sending $\varepsilon$ to zero gives trace-norm convergence. Every trace-norm neighborhood of $\rho$ thus contains a relative weak-star neighborhood whose probability tends to one. Selecting a closest component from each finite decomposition gives a sequence converging to $\rho$ in trace norm, which proves Eq.~\lettereqref{eq:extremelimit}.
+\end{document}
